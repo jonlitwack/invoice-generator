@@ -1,0 +1,61 @@
+#!/bin/bash
+# Generic Invoice Generator - Simple wrapper script for fixed-fee invoicing
+# Usage: invoice-gen "Client Name" "Project Description" <amount> [output-filename]
+
+# Check if enough arguments provided
+if [ $# -lt 3 ]; then
+    echo "Usage: invoice-gen \"Client Name\" \"Project Description\" <amount> [output-filename]"
+    echo "Example: invoice-gen \"Acme Corp\" \"Custom Dashboard Development\" 8500"
+    echo "Example: invoice-gen \"Acme Corp\" \"API Integration\" 3200 acme-api-invoice.pdf"
+    echo ""
+    echo "Configuration via environment variables:"
+    echo "  INVOICE_COMPANY_NAME     - Your company name"
+    echo "  INVOICE_COMPANY_ADDRESS  - Your full address (use \\n for line breaks)"
+    echo "  INVOICE_COMPANY_EMAIL    - Your billing email"
+    echo "  INVOICE_LOGO             - Path to your logo file"
+    echo "  INVOICE_TAX_RATE         - Tax rate (e.g., 0.13 for 13%)"
+    exit 1
+fi
+
+CLIENT="$1"
+DESCRIPTION="$2"
+AMOUNT="$3"
+OUTPUT="${4:-invoice-$(date +%Y%m%d-%H%M%S).pdf}"
+
+# Use environment variables with sensible defaults
+COMPANY_NAME="${INVOICE_COMPANY_NAME:-Your Company Name}"
+COMPANY_ADDRESS="${INVOICE_COMPANY_ADDRESS:-123 Main Street\\nCity, State ZIP\\nyour@email.com}"
+COMPANY_EMAIL="${INVOICE_COMPANY_EMAIL:-billing@yourcompany.com}"
+LOGO_PATH="${INVOICE_LOGO:-}"
+TAX_RATE="${INVOICE_TAX_RATE:-0.08}"
+
+# Build company info with address and email
+COMPANY_INFO="$COMPANY_NAME\\n$COMPANY_ADDRESS"
+if [ -n "$COMPANY_EMAIL" ] && [[ "$COMPANY_ADDRESS" != *"$COMPANY_EMAIL"* ]]; then
+    COMPANY_INFO="$COMPANY_INFO\\n$COMPANY_EMAIL"
+fi
+
+# Create temporary config file
+CONFIG_FILE="temp-invoice-config-$$.json"
+cat > "$CONFIG_FILE" << EOF
+{
+    "from": "$COMPANY_INFO",
+    "logo": "$LOGO_PATH",
+    "to": "$CLIENT",
+    "items": ["$DESCRIPTION"],
+    "quantities": [1],
+    "rates": [$AMOUNT],
+    "tax": $TAX_RATE,
+    "note": ""
+}
+EOF
+
+# Generate invoice using config file
+$(go env GOPATH)/bin/invoice generate --import "$CONFIG_FILE" --output "$OUTPUT"
+
+# Clean up temp file
+rm "$CONFIG_FILE"
+
+echo "✅ Invoice generated: $OUTPUT"
+echo "📧 Client: $CLIENT"
+echo "💰 Amount: \$${AMOUNT} + tax"

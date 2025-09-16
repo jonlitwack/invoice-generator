@@ -1,6 +1,37 @@
+# Personal configuration files
+lit-invoice
+.lit-labs-env
+lit-labs.png
+
+# Generated invoices
 *.pdf
-*.json
-*.yaml
-*.yml
-*.sh
+
+# Temporary files
+temp-invoice-config-*.json
+
+# Keep example configs
+!company-config.example.json
+!go.mod
+!go.sum
+
+# Go build artifacts
+invoice
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Personal notes and setup
+REPO-SETUP.md
+
+# GitHub workflows are okay
 !.github/workflows/*.yml

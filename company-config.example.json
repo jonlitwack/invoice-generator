@@ -1,0 +1,6 @@
+{
+    "from": "Your Company Name\n123 Main Street\nCity, State ZIP\nbilling@yourcompany.com",
+    "logo": "/path/to/your/logo.png",
+    "tax": 0.08,
+    "note": ""
+}

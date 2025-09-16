@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"image"
 	"os"
-	"strconv"
 	"strings"
 
 	"github.com/signintech/gopdf"
@@ -22,6 +21,31 @@ const (
 	taxLabel      = "Tax"
 	totalLabel    = "Total"
 )
+
+// formatCurrency formats a float64 as currency with commas
+func formatCurrency(amount float64) string {
+	// Format to 2 decimal places
+	str := fmt.Sprintf("%.2f", amount)
+
+	// Split into whole and decimal parts
+	parts := strings.Split(str, ".")
+	whole := parts[0]
+	decimal := parts[1]
+
+	// Add commas to whole number part
+	if len(whole) > 3 {
+		var result string
+		for i, digit := range whole {
+			if i > 0 && (len(whole)-i)%3 == 0 {
+				result += ","
+			}
+			result += string(digit)
+		}
+		return result + "." + decimal
+	}
+
+	return str
+}
 
 func writeLogo(pdf *gopdf.GoPdf, logo string, from string) {
 	if logo != "" {
@@ -108,11 +132,7 @@ func writeBillTo(pdf *gopdf.GoPdf, to string) {
 func writeHeaderRow(pdf *gopdf.GoPdf) {
 	_ = pdf.SetFont("Inter", "", 9)
 	pdf.SetTextColor(55, 55, 55)
-	_ = pdf.Cell(nil, "ITEM")
-	pdf.SetX(quantityColumnOffset)
-	_ = pdf.Cell(nil, "QTY")
-	pdf.SetX(rateColumnOffset)
-	_ = pdf.Cell(nil, "RATE")
+	_ = pdf.Cell(nil, "DESCRIPTION")
 	pdf.SetX(amountColumnOffset)
 	_ = pdf.Cell(nil, "AMOUNT")
 	pdf.Br(24)
@@ -150,20 +170,67 @@ func writeFooter(pdf *gopdf.GoPdf, id string) {
 }
 
 func writeRow(pdf *gopdf.GoPdf, item string, quantity int, rate float64) {
-	_ = pdf.SetFont("Inter", "", 11)
-	pdf.SetTextColor(0, 0, 0)
-
 	total := float64(quantity) * rate
-	amount := strconv.FormatFloat(total, 'f', 2, 64)
+	amount := formatCurrency(total)
 
-	_ = pdf.Cell(nil, item)
-	pdf.SetX(quantityColumnOffset)
-	_ = pdf.Cell(nil, strconv.Itoa(quantity))
-	pdf.SetX(rateColumnOffset)
-	_ = pdf.Cell(nil, currencySymbols[file.Currency]+strconv.FormatFloat(rate, 'f', 2, 64))
+	// Parse item to separate header from features
+	var header string
+	var features []string
+
+	// Split on " - " to separate header from description
+	parts := strings.SplitN(item, " - ", 2)
+	if len(parts) == 2 {
+		header = strings.TrimSpace(parts[0])
+		// Split features on commas and clean them up
+		featureText := strings.TrimSpace(parts[1])
+		rawFeatures := strings.Split(featureText, ",")
+		for _, feature := range rawFeatures {
+			cleaned := strings.TrimSpace(feature)
+			if cleaned != "" {
+				// Remove common connecting words from the beginning
+				if strings.HasPrefix(strings.ToLower(cleaned), "and ") {
+					cleaned = strings.TrimSpace(cleaned[4:]) // Remove "and "
+				}
+				// Capitalize first letter of each feature
+				if len(cleaned) > 0 {
+					cleaned = strings.ToUpper(string(cleaned[0])) + cleaned[1:]
+				}
+				features = append(features, cleaned)
+			}
+		}
+	} else {
+		// No separator found, treat whole thing as header
+		header = item
+	}
+
+	// Store starting position
+	startY := pdf.GetY()
+
+	// Write header (project title)
+	pdf.SetTextColor(0, 0, 0)  // Black for header
+	_ = pdf.SetFont("Inter-Bold", "", 11)  // Bold and larger for header
+	_ = pdf.Cell(nil, header)
+	pdf.Br(20)
+
+	// Write bullet points for features
+	if len(features) > 0 {
+		for _, feature := range features {
+			pdf.SetTextColor(120, 120, 120)  // Gray for features
+			_ = pdf.SetFont("Inter", "", 9)   // Smaller for features
+			_ = pdf.Cell(nil, "• "+feature)
+			pdf.Br(16)
+		}
+	}
+
+	// Write amount aligned to the right, at the same Y as header
+	pdf.SetY(startY)
 	pdf.SetX(amountColumnOffset)
+	pdf.SetTextColor(0, 0, 0)  // Black for emphasis
+	_ = pdf.SetFont("Inter", "", 11)  // Same size as header
 	_ = pdf.Cell(nil, currencySymbols[file.Currency]+amount)
-	pdf.Br(24)
+
+	// Add some spacing after the entire item
+	pdf.Br(12)
 }
 
 func writeTotals(pdf *gopdf.GoPdf, subtotal float64, tax float64, discount float64) {
@@ -190,7 +257,7 @@ func writeTotal(pdf *gopdf.GoPdf, label string, total float64) {
 	if label == totalLabel {
 		_ = pdf.SetFont("Inter-Bold", "", 11.5)
 	}
-	_ = pdf.Cell(nil, currencySymbols[file.Currency]+strconv.FormatFloat(total, 'f', 2, 64))
+	_ = pdf.Cell(nil, currencySymbols[file.Currency]+formatCurrency(total))
 	pdf.Br(24)
 }
 

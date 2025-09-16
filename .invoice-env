@@ -1,0 +1,11 @@
+# Invoice Generator Environment Variables
+# Source this file to set up your company defaults: source .invoice-env
+
+export INVOICE_FROM="LIT LABS"
+export INVOICE_LOGO="$HOME/Code/invoiceGenerator/lit-labs.png"
+export INVOICE_TAX=0.13
+
+# Add invoice to PATH
+export PATH=$PATH:$(go env GOPATH)/bin
+
+echo "Invoice environment configured for LIT LABS"

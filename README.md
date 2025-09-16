@@ -1,6 +1,37 @@
 <img width="1200" alt="Invoice" src="https://github.com/maaslalani/nap/assets/42545625/16dae9d9-390c-49b6-aedd-3f882b17f57b">
 
-# Invoice
+# Enhanced Invoice Generator
+
+A professional invoice generator with fixed-fee pricing support, bullet-point formatting, and clean typography - perfect for freelancers and consultants.
+
+**Enhanced from the original [maaslalani/invoice](https://github.com/maaslalani/invoice) with professional consulting features.**
+
+## ✨ Key Enhancements
+
+- 🎯 **Fixed-Fee Layout**: Clean two-column design (Description | Amount) without confusing quantity/rate columns
+- 📝 **Smart Bullet Parsing**: Automatically converts comma-separated features into professional bullet points
+- 💰 **Currency Formatting**: Proper comma formatting for large amounts ($20,000.00)
+- 🎨 **Typography Hierarchy**: Bold headers, subtle descriptions, prominent amounts
+- 📋 **Complete Business Info**: Full address and contact details for payment processing
+- ⚡ **Simple Wrapper**: One command to generate professional invoices
+
+## Quick Start
+
+```bash
+# Set up your company info
+export INVOICE_COMPANY_NAME="Your Company"
+export INVOICE_COMPANY_ADDRESS="123 Main St\\nCity, State ZIP"
+export INVOICE_COMPANY_EMAIL="billing@yourcompany.com"
+export INVOICE_TAX_RATE="0.08"
+
+# Generate a professional invoice
+./invoice-gen "Client Name" "Project Name - Feature one, feature two, feature three" 15000
+```
+
+This creates a clean invoice with:
+- **Project Name** as a bold header
+- **Features** as formatted bullet points
+- **Professional layout** optimized for consulting work
 
 Generate invoices from the command line.
 
