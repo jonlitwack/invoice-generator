@@ -2,6 +2,7 @@
 lit-invoice
 .lit-labs-env
 lit-labs.png
+lit-labs-config.json
 
 # Generated invoices
 *.pdf
